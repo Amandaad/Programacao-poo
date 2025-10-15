@@ -1,0 +1,74 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+
+// Classe que representa um agendamento
+class Agendamento
+{
+    public string NomeCliente { get; set; }
+    public DateTime Data { get; set; }
+    public string Descricao { get; set; }
+
+    public void Exibir()
+    {
+        Console.WriteLine($"{Data.ToString("dd/MM/yyyy")} - {NomeCliente}: {Descricao}");
+    }
+}
+
+// Classe que representa um consultor
+class Consultor
+{
+    public string Nome { get; set; }
+    public List<Agendamento> Agendamentos { get; set; } = new List<Agendamento>();
+
+    public void ExibirInformacoes()
+    {
+        Console.WriteLine($"{Nome}:");
+
+        if (Agendamentos.Count == 0)
+        {
+            Console.WriteLine("Nenhum agendamento cadastrado");
+        }
+        else
+        {
+            // Ordenar os agendamentos por data
+            var ordenados = Agendamentos.OrderBy(a => a.Data);
+            foreach (var ag in ordenados)
+            {
+                ag.Exibir();
+            }
+        }
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        string linhaConsultor = Console.ReadLine(); // Ex: "Consultor: Ana"
+        string nomeConsultor = linhaConsultor.Replace("Consultor:", "").Trim();
+
+        string linhaAgendamentos = Console.ReadLine(); // Deve ser "Agendamentos:"
+        var consultor = new Consultor { Nome = nomeConsultor };
+
+        string linha;
+        while ((linha = Console.ReadLine()) != null && linha.Trim() != "")
+        {
+            string[] partes = linha.Split(',');
+            if (partes.Length == 3)
+            {
+                var agendamento = new Agendamento
+                {
+                    NomeCliente = partes[0].Trim(),
+                    Data = DateTime.ParseExact(partes[1].Trim(), "dd/MM/yyyy", CultureInfo.InvariantCulture),
+                    Descricao = partes[2].Trim()
+                };
+
+                consultor.Agendamentos.Add(agendamento);
+            }
+        }
+
+        consultor.ExibirInformacoes();
+    }
+}
